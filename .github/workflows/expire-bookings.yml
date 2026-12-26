@@ -1,0 +1,15 @@
+# Calls the expiry job every 5 minutes (Vercel's free plan only allows cron once per day).
+# Add two repository secrets: APP_URL (e.g. https://your-app.vercel.app) and CRON_SECRET.
+name: Expire stale bookings
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call expiry endpoint
+        run: |
+          curl --fail -sS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/jobs/expire-bookings"
